@@ -142,11 +142,11 @@ STORAGES = {
 CKEDITOR_5_CONFIGS = {
     'extends': {
         'blockToolbar': [
-            'paragraph', 'heading1', 'heading2', 'heading3', 
+            'paragraph', 'heading1', 'heading2', 'heading3',
             '|', 'bulletedList', 'numberedList', 'alignment'
         ],
         'toolbar': [
-            'heading', '|', 
+            'heading', '|',
             'bold', 'italic', 'underline', 'strikethrough', 'code', '|',
             'fontSize', 'fontColor', 'fontBackgroundColor', '|',
             'link', 'imageUpload', 'mediaEmbed', 'insertTable', 'blockQuote', '|',
@@ -164,13 +164,13 @@ CKEDITOR_5_CONFIGS = {
         },
         'table': {
             'contentToolbar': [
-                'tableColumn', 'tableRow', 'mergeTableCells', 
+                'tableColumn', 'tableRow', 'mergeTableCells',
                 'tableProperties', 'tableCellProperties'
             ]
         },
         'image': {
             'toolbar': [
-                'imageTextAlternative', '|', 
+                'imageTextAlternative', '|',
                 'imageStyle:alignLeft', 'imageStyle:alignCenter', 'imageStyle:alignRight', '|',
                 'imageStyle:full', 'imageStyle:side'
             ]
@@ -180,3 +180,6 @@ CKEDITOR_5_CONFIGS = {
         'toolbar': ['bold', 'italic', 'link'],
     },
 }
+
+
+AUTH_USER_MODEL = "testapp.CustomUser"
