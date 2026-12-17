@@ -1,5 +1,4 @@
 from django.contrib import admin
-from django.urls import path
 from django.conf import settings
 from django.views.static import serve
 from django.conf.urls.static import static
@@ -9,6 +8,7 @@ from core.yasg import urlpatterns_yasg
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('', include('apps.testapp.urls')),
     path('', include(urlpatterns_yasg)),
     path("ckeditor5/", include('django_ckeditor_5.urls')),
 ]

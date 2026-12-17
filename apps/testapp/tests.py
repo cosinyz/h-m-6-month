@@ -3,6 +3,7 @@ from django.test import TestCase
 from django.contrib.auth import get_user_model
 from django.test import RequestFactory
 from django.urls import reverse
+from rest_framework.test import APIClient
 
 from apps.testapp.admin import CustomUserAdmin
 
@@ -73,3 +74,65 @@ class CustomUserAdminTests(TestCase):
         )
 
         self.assertEqual(form_class.base_fields["username"].clean(None), "")
+
+
+class RoleProtectedEndpointTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.admin_user = CustomUser.objects.create_user(
+            email="admin-role@example.com",
+            password="test-password",
+            role=CustomUser.Role.ADMIN,
+        )
+        self.moderator = CustomUser.objects.create_user(
+            email="moderator@example.com",
+            password="test-password",
+            role=CustomUser.Role.MODERATOR,
+        )
+        self.user = CustomUser.objects.create_user(
+            email="user@example.com",
+            password="test-password",
+            role=CustomUser.Role.USER,
+        )
+
+    def test_admin_panel_is_limited_to_admins(self):
+        url = reverse("admin-panel")
+
+        for account, expected_status in (
+            (self.admin_user, 200),
+            (self.moderator, 403),
+            (self.user, 403),
+        ):
+            with self.subTest(role=account.role):
+                self.client.force_authenticate(user=account)
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, expected_status)
+                if expected_status == 200:
+                    self.assertEqual(
+                        response.json(),
+                        {"message": "Добро пожаловать в панель администратора!"},
+                    )
+
+        self.client.force_authenticate(user=None)
+        self.assertEqual(self.client.get(url).status_code, 403)
+
+    def test_user_dashboard_is_limited_to_regular_users(self):
+        url = reverse("user-dashboard")
+
+        for account, expected_status in (
+            (self.admin_user, 403),
+            (self.moderator, 403),
+            (self.user, 200),
+        ):
+            with self.subTest(role=account.role):
+                self.client.force_authenticate(user=account)
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, expected_status)
+                if expected_status == 200:
+                    self.assertEqual(
+                        response.json(),
+                        {"message": "Личный кабинет пользователя"},
+                    )
+
+        self.client.force_authenticate(user=None)
+        self.assertEqual(self.client.get(url).status_code, 403)
